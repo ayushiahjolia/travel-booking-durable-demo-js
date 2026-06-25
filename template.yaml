@@ -1,0 +1,91 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Travel Booking Durable Demo (TypeScript) — A complex multi-step workflow
+  demonstrating AWS Lambda Durable Functions with OpenTelemetry tracing in X-Ray.
+
+Parameters:
+  Architecture:
+    Type: String
+    Default: arm64
+    AllowedValues:
+      - x86_64
+      - arm64
+  AdotLayerVersion:
+    Type: String
+    Default: "14"
+    Description: Version of the AWSOpenTelemetryDistroJs Lambda layer
+
+Globals:
+  Function:
+    Timeout: 900
+    MemorySize: 1024
+    Architectures:
+      - !Ref Architecture
+    Runtime: nodejs22.x
+    CodeUri: dist/
+    DurableConfig:
+      ExecutionTimeout: 600
+      RetentionPeriodInDays: 7
+
+Resources:
+  # ─── IAM Role ─────────────────────────────────────────────────────────
+  TravelBookingExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub travel-booking-durable-demo-js-role-${AWS::Region}
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+      Policies:
+        - PolicyName: DurableFunctionsAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - lambda:InvokeFunction
+                  - lambda:GetFunction
+                  - lambda:CheckpointDurableExecution
+                  - lambda:GetDurableExecution
+                  - lambda:StopDurableExecution
+                  - lambda:ListDurableExecutions
+                Resource:
+                  - !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:travel-booking-*
+                  - !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:travel-booking-*/*
+
+  # ─── Lambda Function ──────────────────────────────────────────────────
+  TravelBookingFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: travel-booking-workflow-js
+      Handler: handler/travel-booking-handler.lambdaHandler
+      Role: !GetAtt TravelBookingExecutionRole.Arn
+      Tracing: Active
+      Layers:
+        - !Sub arn:aws:lambda:${AWS::Region}:615299751070:layer:AWSOpenTelemetryDistroJs:${AdotLayerVersion}
+      Environment:
+        Variables:
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_METRICS_EXPORTER: none
+          OTEL_LOGS_EXPORTER: none
+
+Outputs:
+  TravelBookingFunctionArn:
+    Description: Travel Booking Function ARN
+    Value: !GetAtt TravelBookingFunction.Arn
+
+  TravelBookingFunctionName:
+    Description: Travel Booking Function Name
+    Value: !Ref TravelBookingFunction
+
+  ExecutionRoleArn:
+    Description: IAM Role ARN used by the function
+    Value: !GetAtt TravelBookingExecutionRole.Arn

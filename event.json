@@ -1,0 +1,44 @@
+{
+  "bookingId": "BK-2024-001",
+  "traveler": {
+    "name": "Jane Smith",
+    "email": "jane.smith@example.com",
+    "loyaltyTier": "gold"
+  },
+  "segments": [
+    {
+      "origin": "JFK",
+      "destination": "LHR",
+      "departureDate": "2025-03-15",
+      "returnDate": "2025-03-20",
+      "needsHotel": true,
+      "needsCar": true
+    },
+    {
+      "origin": "LHR",
+      "destination": "CDG",
+      "departureDate": "2025-03-20",
+      "returnDate": "2025-03-23",
+      "needsHotel": true,
+      "needsCar": false
+    },
+    {
+      "origin": "CDG",
+      "destination": "JFK",
+      "departureDate": "2025-03-23",
+      "returnDate": null,
+      "needsHotel": false,
+      "needsCar": false
+    }
+  ],
+  "payment": {
+    "cardToken": "tok_visa_4242424242424242",
+    "currency": "USD"
+  },
+  "preferences": {
+    "seatPreference": "window",
+    "hotelCategory": "business",
+    "carCategory": "full-size",
+    "travelInsurance": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "travel-booking-durable-demo-js",
+  "version": "1.0.0",
+  "description": "Travel booking workflow demonstrating AWS Lambda Durable Functions with OTel tracing (TypeScript)",
+  "main": "dist/handler/travel-booking-handler.js",
+  "scripts": {
+    "build": "tsc && cp -r node_modules dist/node_modules",
+    "clean": "rm -rf dist",
+    "prebuild": "npm run clean"
+  },
+  "dependencies": {
+    "@aws/durable-execution-sdk-js": "^2.0.0",
+    "@aws/durable-execution-sdk-js-otel": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.5.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "Apache-2.0"
+}
